@@ -2,6 +2,8 @@
 
 Play trance, house, acid and melodic techno without knowing music. The whole track is a live program in [Strudel](https://codeberg.org/uzu/strudel) pattern code: change it by playing, drawing or typing.
 
+**[Play it in your browser](https://keugenek.github.io/trance-console/)**
+
 ![The console: pads, knobs, keys, melody roll, step grid and program](screenshot.png)
 
 | Folder | What it is |
@@ -14,7 +16,7 @@ Play trance, house, acid and melodic techno without knowing music. The whole tra
 
 ## Play
 
-Open `dist/trance-console.html` and press Play. It needs internet to load Strudel.
+Open the [online player](https://keugenek.github.io/trance-console/), or `dist/trance-console.html`, and press Play. It needs internet to load Strudel.
 
 - **Pads** switch layers. **Drop** builds for four bars, then brings everything in.
 - **Keys** are corrected to notes that fit the current chord and land on the beat.
