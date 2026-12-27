@@ -359,7 +359,7 @@ try{
  const[m,a]=await Promise.all([import('https://unpkg.com/@strudel/web@1.4.0/dist/index.mjs'),import('https://unpkg.com/acorn@8.14.0/dist/acorn.mjs'),loadKit()]);
  acorn=a;U={all:m,Pattern:m.Pattern,mini:m.mini,noteToMidi:m.noteToMidi};
  S.seed=BEST.trance.seed;S.k.splice(1,6,...BEST.trance.k);
- if(!sc.length&&!store.get('tc2-scenes')){sc=[{style:'trance',seed:0,want:[1,1,1,1,1,1,1],k:[.5,.6,.4,.4,.5,.5,.7,.75],code:program('trance',0)}];drawSc()}
+ if(!sc.length&&!store.get('tc2-scenes')){sc=[{style:'trance',seed:0,want:[1,1,1,1,1,1,1],k:[.5,.6,.4,.4,.5,.5,.7,(138-T0)/(T1-T0)],code:program('trance',0)}];drawSc()}
  const was=store.get('tc2-now');if(was?.code){S.style=was.style in BEST?was.style:'trance';S.seed=was.seed||0;$('style').value=S.style;tempo=null}
  if(!(was?.code&&apply(was.code,{keep:false})&&(S.k=was.k,draw(),true)))apply(program(S.style,S.seed),{keep:false});
  names();$('status').textContent='Ready';
