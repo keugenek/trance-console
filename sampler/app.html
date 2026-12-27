@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sample generator</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--y:#ffd91a;--k:#141414;--p:#232323;--l:#3a3a3a;--w:#f6f4ea;--m:#b9b6aa;--g:#5be08a;--r:#ff6a50}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--y);color:var(--k);font:500 16px/1.5 "Familjen Grotesk","Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:22px 16px 48px}h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 14px}
+button,select,input,textarea{font:inherit;border:0;border-radius:6px;padding:8px 12px;min-height:44px;background:var(--l);color:var(--w)}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.box{background:var(--k);color:var(--w);border-radius:14px;padding:clamp(12px,2vw,22px);display:grid;gap:14px}
+textarea{width:100%;font-size:20px;min-height:72px;background:var(--p);resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.bar label{display:flex;gap:8px;align-items:center}
+#go{background:var(--y);color:var(--k);font-weight:700;padding-inline:22px}
+#ideas button{min-height:36px;padding:4px 12px;font-size:14px;background:var(--p)}
+#prog{height:8px;background:var(--p);border-radius:4px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+#st{min-height:1.5em;color:var(--m);margin:0}
+#pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pad{background:var(--p);border-radius:10px;padding:10px;display:grid;gap:8px;border:2px solid transparent}
+.pad.play{border-color:var(--y)}.pad.kept{border-color:var(--g)}.pad.bin{opacity:.4}
+.hit{background:none;padding:0;display:grid;gap:4px;text-align:left}.hit canvas{width:100%;height:84px;display:block}
+.hit div{display:flex;justify-content:space-between;gap:8px;font-size:14px}.hit b{font-size:18px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.acts>*{min-height:44px;font-size:14px;padding:4px;text-align:center;border-radius:6px;background:var(--l);color:var(--w);text-decoration:none;display:grid;place-items:center}
+@media(max-width:820px){#pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main><h1>Sample generator</h1><section class="box">
+<textarea id="p" aria-label="Describe the sound" maxlength="400">punchy trance kick drum</textarea>
+<div class="bar" id="ideas"></div>
+<div class="bar"><button id="go">Generate</button>
+<label>Type <select id="mode"><option value="auto">Auto</option><option>one-shot</option><option>loop</option></select></label>
+<label>Bars <select id="bars"><option value="">Auto</option><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<label>Tries <select id="n"><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+<button id="midi">Connect Akai</button><button id="stop">Stop sound</button></div>
+<div id="prog"><i></i></div><p id="st" role="status">Describe a sound. Add a tempo and key for loops, such as "138 BPM, A minor".</p>
+<div id="pads"></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),IDEAS=['punchy trance kick drum','crisp layered house clap','wide euphoric supersaw chord stab, A minor','acid 303 bassline loop, 138 BPM, A minor, 2 bars','rolling house drum loop with shaker, 124 BPM','white noise riser, building tension','breathy female vocal chop, A minor'];
+let A,items=[],buf=[],on={},rated={},busy=false,shape='';
+IDEAS.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('p').value=t;$('p').focus()};$('ideas').append(b)});
+const ctx=()=>{A||=new AudioContext();A.resume();return A};
+function stop(i){on[i]?.stop();delete on[i];$('pads').children[i]?.classList.remove('play')}
+function play(i){if(!buf[i])return;const c=ctx(),loop=items[i].loop;if(loop&&on[i])return stop(i);Object.keys(on).forEach(stop);const s=c.createBufferSource();s.buffer=buf[i];s.loop=loop;s.connect(c.destination);s.start();on[i]=s;const el=$('pads').children[i];el.classList.add('play');s.onended=()=>{if(on[i]===s)stop(i)}}
+function wave(cv,b){const d=b.getChannelData(0),w=cv.width=cv.clientWidth*devicePixelRatio||400,h=cv.height=84*devicePixelRatio,g=cv.getContext('2d');g.fillStyle='#ffd91a';for(let x=0;x<w;x++){let m=0;for(let i=Math.floor(x*d.length/w),e=Math.min(d.length,Math.floor((x+1)*d.length/w)+1);i<e;i++)m=Math.max(m,Math.abs(d[i]));g.fillRect(x,h/2-m*h/2,1,Math.max(1,m*h))}}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function run(body){if(busy)return;busy=true;$('go').disabled=true;try{const{job}=await post('/make',body);let j;for(;;){j=await(await fetch('/job/'+job)).json();if(j.state!=='working')break;$('prog').firstChild.style.width=100*j.done/j.n+'%';$('st').textContent=`Rendering ${j.done} of ${j.n}. ${j.q.loop?`${j.q.bars}-bar loop at ${j.q.bpm} BPM${j.q.key?', '+j.q.key.join(' '):''}`:'One-shot'}.`;await new Promise(r=>setTimeout(r,500))}
+ if(j.state==='failed')throw Error(j.error);await show(j.items);const d=Object.values(j.dropped).reduce((a,b)=>a+b,0);$('st').textContent=items.length?`Best ${items.length} are on the pads. Keys 1 to ${items.length} play them.${d?` ${d} unusable ones were dropped.`:''}`:'Nothing usable came back. Try a plainer description or more tries.'}
+ catch(e){$('st').textContent='That did not work: '+e.message}$('prog').firstChild.style.width='0';busy=false;$('go').disabled=false}
+async function show(l){Object.keys(on).forEach(stop);items=l;buf=[];$('pads').innerHTML='';for(const[i,t]of l.entries()){const e=document.createElement('div');e.className='pad';const m=t.m,inf=[m.note||m.key_found,m.seconds.toFixed(1)+' s'].filter(Boolean).join(', ');
+ e.innerHTML=`<button class="hit" aria-label="Play sample ${i+1}"><div><b>${i+1}</b><span></span></div><canvas></canvas><div><span></span><span></span></div></button><div class="acts"><button>Keep</button><button>Bin</button><button>More like it</button><a>Download</a></div>`;
+ const s=e.querySelectorAll('span');s[1].textContent=inf;s[2].textContent='score '+Math.round(Math.min(100,m.score));e.firstChild.onpointerdown=()=>play(i);e.firstChild.onkeydown=x=>{if(x.key==='Enter'){x.preventDefault();play(i)}};
+ const[k,b,mo]=e.querySelectorAll('.acts button'),rate=async v=>{const r=await post('/rate',{id:t.id,keep:v});e.classList.toggle('kept',v);e.classList.toggle('bin',!v);$('st').textContent=(v?'Saved to samples/kept.':'Binned.')+(r.learning?' The ranking now follows your taste for this type.':' Three keeps and three bins teach it your taste.')};k.onclick=()=>rate(true);b.onclick=()=>rate(false);mo.onclick=()=>run({like:t.id,n:+$('n').value,change:.6});
+ const a=e.querySelector('a');a.href='/wav/'+encodeURIComponent(t.file);a.download=t.file;$('pads').append(e)}
+ await Promise.all(l.map(async(t,i)=>{A||=new AudioContext();buf[i]=await A.decodeAudioData(await(await fetch('/wav/'+encodeURIComponent(t.file))).arrayBuffer());wave($('pads').children[i].querySelector('canvas'),buf[i])}))}
+$('go').onclick=()=>run({prompt:$('p').value,mode:$('mode').value,bars:$('bars').value,n:+$('n').value});$('stop').onclick=()=>Object.keys(on).forEach(stop);
+$('p').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('go').click()}};
+addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat||e.ctrlKey||e.metaKey)return;const n=+e.key;if(n>=1&&n<=8)play(n-1)});
+let pads=[],learn=-1;try{pads=JSON.parse(localStorage.getItem('pads'))||[]}catch{}
+$('midi').onclick=async()=>{try{const m=await navigator.requestMIDIAccess(),h=()=>{for(const i of m.inputs.values())i.onmidimessage=e=>{const[s,n,v]=e.data;if(s>>4!==9||!v)return;const id=(s&15)+':'+n;if(learn>=0){if(pads.includes(id))return;pads[learn++]=id;if(learn>7){learn=-1;try{localStorage.setItem('pads',JSON.stringify(pads))}catch{}$('st').textContent='Pads are ready.'}else $('st').textContent=`Hit pad ${learn+1} on the Akai.`;return}const k=pads.indexOf(id);if(k>=0)play(k)}};m.onstatechange=h;h();ctx();if(!m.inputs.size){$('st').textContent='No MIDI device found. Plug the Akai in by USB.';return}pads=[];learn=0;$('st').textContent='Hit pad 1 on the Akai.'}catch{$('st').textContent='The browser blocked MIDI. Use Chrome or Edge and allow it when asked.'}};
+}</script></body></html>

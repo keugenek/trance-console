@@ -1,0 +1,13 @@
+{
+ "bd": [{"file": "bd-0.wav"}, {"file": "bd-1.mp3"}, {"file": "bd-2.mp3"}],
+ "cp": [{"file": "cp-0.wav"}, {"file": "cp-1.wav"}],
+ "sd": [{"file": "sd-0.wav"}],
+ "hh": [{"file": "hh-0.wav"}, {"file": "hh-1.wav"}],
+ "oh": [{"file": "oh-0.wav"}, {"file": "oh-1.wav"}],
+ "sub": [{"file": "sub-0.mp3", "m": 33}, {"file": "sub-1.mp3", "m": 33}, {"file": "sub-2.mp3", "m": 33}],
+ "acid": [{"file": "acid-0.mp3", "m": 33}],
+ "pluck": [{"file": "pluck-0.mp3", "m": 69}, {"file": "pluck-1.wav", "m": 69}, {"file": "pluck-2.mp3", "m": 69}],
+ "vox": [{"file": "vox-0.mp3"}, {"file": "vox-1.mp3"}],
+ "stab": [{"file": "stab-0.mp3", "m": 45}, {"file": "stab-1.mp3", "m": 45}],
+ "riser": [{"file": "riser-0.mp3"}]
+}
